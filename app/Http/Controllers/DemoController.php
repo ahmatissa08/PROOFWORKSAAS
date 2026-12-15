@@ -77,9 +77,14 @@ class DemoController extends Controller
                 'closed_issues' => 0,
                 'authors' => $authors,
                 'commit_msgs' => $this->commitMessages($commits),
+                'commit_list' => collect($commits)->map(fn (array $commit) => [
+                    'title' => str($commit['commit']['message'] ?? 'Commit')->before("\n")->limit(120)->toString(),
+                    'url' => $commit['html_url'] ?? null,
+                ])->values(),
                 'merged_pr_list' => $mergedPulls
                     ->map(fn (array $pull) => [
                         'title' => $pull['title'] ?? 'Merged pull request',
+                        'url' => $pull['html_url'] ?? null,
                         'author' => $pull['user']['login'] ?? 'unknown',
                         'merged_at' => Carbon::parse($pull['merged_at'])->diffForHumans(),
                     ])
